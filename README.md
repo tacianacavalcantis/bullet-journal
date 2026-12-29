@@ -76,6 +76,21 @@ Triggers:
 - Criação automática de perfil em `auth.users`
 - Limite de 4 metas ativas por usuário
 
+### Migrações SQL
+
+- `supabase/migrations/20261229_daily_productivity_manual.sql` — adiciona a coluna `manual boolean not null default false` em `daily_productivity` (diferencia nota manual de nota automática). Já aplicada no projeto Supabase; para aplicar em outro banco, execute o SQL no SQL Editor.
+
+## Módulo Mês
+
+Rota `/mes` (aceita `?mes=YYYY-MM`). Datas são tratadas como `YYYY-MM-DD` no fuso `America/Sao_Paulo`.
+
+- **Calendário em lista**: dias do mês agrupados por semana (segunda a domingo), com eventos (`compromisso`, `consulta`, `aniversario`, `feriado`, `fase_lua`, `outro`), marcações de menstruação / menstruação prevista / janela fértil e fases da lua calculadas com `astronomy-engine` (as quatro fases principais aparecem no dia local em que acontecem).
+- **Tarefas da semana**: abas por semana do mês, quatro categorias (trabalho, casa, estudo, religião), conclusão por checkbox. Ao criar com “repetir”, a tarefa é copiada para as 12 semanas seguintes (13 no total); as cópias são independentes e a exclusão oferece “só esta semana” ou “esta e as próximas semanas”.
+- **Hábitos**: grade hábito × dia do mês com marcação por célula e histórico em `habit_logs`.
+- **Ciclo menstrual**: registros com início, término e sintomas; a previsão do próximo ciclo (`previsao_proximo`) é recalculada a cada criação/edição/exclusão usando a média dos ciclos (28 dias por padrão). Janela fértil = ovulação (início previsto − 14 dias) − 5 até + 1 dia.
+- **Produtividade (1–10)**: nota automática = `round(10 × tarefas concluídas no dia ÷ total de tarefas da semana)`, mínima 1; sem tarefas concluídas a nota é 1. O usuário pode definir nota manual (1–10) e depois voltar ao automático. As notas são recalculadas ao vivo na página do mês; `daily_productivity` guarda as notas manuais e o espelho automático usado na Página Inicial.
+- **Lista de compras**: itens por mês/ano, riscados ao marcar como comprados, com “Limpar comprados”.
+
 ## Deploy na Vercel
 
 O projeto já está conectado ao GitHub e publicado:
@@ -123,10 +138,16 @@ components/
   app-nav.tsx
   module-placeholder.tsx
   oauth-submit-button.tsx
-lib/supabase/
-  client.ts         # browser
-  server.ts         # server components/actions
-  proxy.ts          # renovação de sessão + proteção de rotas
+  mes/              # calendário, tarefas semanais, hábitos, ciclo, produtividade, compras
+  ui/               # modal, ícones e estilos compartilhados
+lib/mes/
+  dates.ts          # datas, semanas e formatação (America/Sao_Paulo)
+  cycle.ts          # previsões do ciclo menstrual
+  moon.ts           # fases da lua (astronomy-engine)
+  scoring.ts        # escala de produtividade 1–10
+  queries.ts        # carregamento dos dados do mês
+  productivity-sync.ts
+supabase/migrations/
 proxy.ts            # entrada do proxy (Next.js 16)
 public/icons/       # ícones PWA
 ```
