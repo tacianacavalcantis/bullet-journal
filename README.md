@@ -42,24 +42,28 @@ Acesse http://localhost:3000.
 - Sessão gerenciada com `@supabase/ssr` e renovação em `proxy.ts` (novo nome do middleware no Next.js 16)
 - Rotas protegidas redirecionam para `/login`
 
-### URLs de redirecionamento e domínio de produção
+### URLs, ambientes e domínio de produção
 
-Domínio de produção planejado: **`https://bullet.taciacavalcantis.com.br`**
+- **Repositório:** https://github.com/tacianacavalcantis/bullet-journal
+- **Produção (Vercel):** https://bullet-journal-lilac.vercel.app
+- **Domínio próprio (aguardando registro/DNS):** https://bullet.taciacavalcantis.com.br
+- **Desenvolvimento local:** http://localhost:3000
 
 Configuração atual:
 
 - **Supabase → Authentication → URL Configuration**
   - Site URL: `https://bullet.taciacavalcantis.com.br`
-  - Redirect URLs: `http://localhost:3000/**` e `https://bullet.taciacavalcantis.com.br/**`
+  - Redirect URLs:
+    - `http://localhost:3000/**`
+    - `https://bullet.taciacavalcantis.com.br/**`
+    - `https://bullet-journal-lilac.vercel.app/**`
 - **GitHub → OAuth App “Bullet Journal Digital”**
   - Homepage URL: `https://bullet.taciacavalcantis.com.br`
   - Authorization callback URL: `https://hmcdkhipyhvkruozuelf.supabase.co/auth/v1/callback`
 - **Google Cloud → Cliente OAuth “Bullet Journal Digital - Web”**
   - Origens JavaScript autorizadas: `http://localhost:3000` e `https://bullet.taciacavalcantis.com.br`
   - URI de redirecionamento autorizado: `https://hmcdkhipyhvkruozuelf.supabase.co/auth/v1/callback`
-- **App**: o login usa o origin da requisição (`https://bullet.taciacavalcantis.com.br/auth/callback` em produção e `http://localhost:3000/auth/callback` em desenvolvimento).
-
-> Ao publicar primeiro em uma URL `*.vercel.app`, adicione também `https://<url-vercel>/**` nas Redirect URLs do Supabase para conseguir testar o login por lá antes do domínio próprio.
+- **App**: o login usa o origin da requisição (`/auth/callback` no domínio em que o usuário está acessando), então funciona em produção, preview e localhost desde que a URL esteja nas Redirect URLs do Supabase.
 
 ## Banco de dados
 
@@ -74,13 +78,27 @@ Triggers:
 
 ## Deploy na Vercel
 
-1. Suba o repositório para o GitHub.
-2. Na Vercel, importe o repositório.
-3. Adicione as variáveis `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` em **Settings → Environment Variables** (opcionalmente `NEXT_PUBLIC_SITE_URL=https://bullet.taciacavalcantis.com.br`).
-4. Deploy automático a cada `git push`.
-5. Em **Settings → Domains**, adicione `bullet.taciacavalcantis.com.br` e configure o DNS conforme a Vercel indicar (normalmente um registro `CNAME` com nome `bullet` apontando para `cname.vercel-dns.com`).
-6. No registrador do domínio (`taciacavalcantis.com.br` ainda precisa ser registrado), crie o subdomínio `bullet` apontando para a Vercel. Enquanto o DNS propaga, a Vercel mostra o status “Pending”.
-7. Teste o login social em `https://bullet.taciacavalcantis.com.br`. Se for testar antes pelo domínio `*.vercel.app`, adicione a URL da Vercel nas Redirect URLs do Supabase.
+O projeto já está conectado ao GitHub e publicado:
+
+- **Projeto Vercel:** `tacianacavalcantis/bullet-journal` (plano Hobby)
+- **URL de produção:** https://bullet-journal-lilac.vercel.app
+- **Variáveis configuradas (Produção e Preview):** `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- **Auto-deploy:** cada `git push` na branch `main` gera um novo deploy de produção
+- **Repositório Git:** https://github.com/tacianacavalcantis/bullet-journal
+
+### Domínio próprio (pendente)
+
+O domínio `bullet.taciacavalcantis.com.br` já foi adicionado na Vercel, mas está com status **Configuração inválida** porque `taciacavalcantis.com.br` ainda não foi registrado / apontado para a Vercel.
+
+Quando o domínio for registrado (ex.: no Registro.br), configure o DNS:
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| `CNAME` | `bullet` | `954d25bbf32372ff.vercel-dns-017.com` |
+
+Depois clique em **Atualizar** na Vercel (Settings → Domains) e aguarde a propagação. O status deve mudar para “Configuração válida” e o certificado HTTPS é emitido automaticamente. Se o valor do CNAME mudar, use o que aparecer no painel da Vercel.
+
+> **Preview deployments:** se quiser testar o login em uma URL de preview (`bullet-journal-<hash>-tacianacavalcantis.vercel.app`), adicione essa URL nas Redirect URLs do Supabase.
 
 ## Portfólio e lives
 
