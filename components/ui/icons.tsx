@@ -25,14 +25,6 @@ export function IconPlus({ className = "h-4 w-4", ...props }: IconProps) {
   );
 }
 
-export function IconX({ className = "h-4 w-4", ...props }: IconProps) {
-  return (
-    <Svg className={className} {...props}>
-      <path d="M6 6l12 12M18 6L6 18" />
-    </Svg>
-  );
-}
-
 export function IconCheck({ className = "h-4 w-4", ...props }: IconProps) {
   return (
     <Svg className={className} {...props}>
@@ -45,6 +37,14 @@ export function IconTrash({ className = "h-4 w-4", ...props }: IconProps) {
   return (
     <Svg className={className} {...props}>
       <path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.2A1.5 1.5 0 008.8 20.5h6.4a1.5 1.5 0 001.5-1.3L17.5 7M10 11v5.5M14 11v5.5" />
+    </Svg>
+  );
+}
+
+export function IconX({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <Svg className={className} {...props}>
+      <path d="M6 6l12 12M18 6L6 18" />
     </Svg>
   );
 }
@@ -99,6 +99,22 @@ export function IconLeaf({ className = "h-4 w-4", ...props }: IconProps) {
   return (
     <Svg className={className} {...props}>
       <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19c2-4 5-7 9-9" />
+    </Svg>
+  );
+}
+
+export function IconArchive({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <Svg className={className} {...props}>
+      <path d="M4 8h16v11.5H4zM3 4.5h18V8H3zM9.5 12.5h5" />
+    </Svg>
+  );
+}
+
+export function IconCalendar({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <Svg className={className} {...props}>
+      <path d="M5 6.5h14a1 1 0 011 1V19a1 1 0 01-1 1H5a1 1 0 01-1-1V7.5a1 1 0 011-1zM8 4v4M16 4v4M4 11h16" />
     </Svg>
   );
 }

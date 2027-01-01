@@ -91,6 +91,17 @@ Rota `/mes` (aceita `?mes=YYYY-MM`). Datas são tratadas como `YYYY-MM-DD` no fu
 - **Produtividade (1–10)**: nota automática = `round(10 × tarefas concluídas no dia ÷ total de tarefas da semana)`, mínima 1; sem tarefas concluídas a nota é 1. O usuário pode definir nota manual (1–10) e depois voltar ao automático. As notas são recalculadas ao vivo na página do mês; `daily_productivity` guarda as notas manuais e o espelho automático usado na Página Inicial.
 - **Lista de compras**: itens por mês/ano, riscados ao marcar como comprados, com “Limpar comprados”.
 
+## Módulo Metas
+
+Rota `/metas`. Usa as tabelas `goals` e `goal_tasks` (já existentes no schema inicial, com RLS por usuário e trigger de limite de 4 metas ativas).
+
+- **Até 4 metas ativas** por vez; o limite é validado na aplicação e também no banco. Ao atingir o limite, o botão “Nova meta” fica desabilitado e reabrir metas concluídas/arquivadas exige liberar espaço.
+- **Categoria**: estudo, trabalho, casa, religião, saúde ou finanças (com cor e ícone próprios).
+- **Objetivo e prazo**: cada meta tem um objetivo (até 200 caracteres) e uma data de prazo; a página mostra se está atrasada, vence hoje/amanhã ou quantos dias faltam.
+- **Tarefas menores**: cada meta pode ter tarefas com prazo próprio (opcional), concluídas de forma independente, com barra de progresso. Tarefas podem ser adicionadas e excluídas enquanto a meta está ativa.
+- **Ciclo de vida**: uma meta ativa pode ser editada, concluída ou arquivada (com confirmação e sem excluir). Metas concluídas/arquivadas aparecem em seções próprias e podem ser reabertas.
+- **Página Inicial**: o contador de metas ativas do dashboard lê `goals.status = 'ativa'`.
+
 ## Deploy na Vercel
 
 O projeto já está conectado ao GitHub e publicado:
@@ -139,6 +150,7 @@ components/
   module-placeholder.tsx
   oauth-submit-button.tsx
   mes/              # calendário, tarefas semanais, hábitos, ciclo, produtividade, compras
+  metas/            # quadro de metas, card da meta e formulário de meta
   ui/               # modal, ícones e estilos compartilhados
 lib/mes/
   dates.ts          # datas, semanas e formatação (America/Sao_Paulo)
@@ -147,6 +159,11 @@ lib/mes/
   scoring.ts        # escala de produtividade 1–10
   queries.ts        # carregamento dos dados do mês
   productivity-sync.ts
+lib/metas/
+  constants.ts      # categorias, ícones e limite de metas ativas
+  format.ts         # formatação de prazos e avisos de atraso
+  queries.ts        # carregamento das metas e tarefas
+  types.ts          # tipos de metas e tarefas
 supabase/migrations/
 proxy.ts            # entrada do proxy (Next.js 16)
 public/icons/       # ícones PWA
